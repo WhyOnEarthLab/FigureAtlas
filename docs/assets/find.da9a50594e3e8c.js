@@ -1,0 +1,2 @@
+/*! © 2026 Figure Atlas. All rights reserved for the original website code. Third-party content retains its own licences. See rights.html */
+(()=>{const t=document.querySelector("input"),o=[...document.querySelectorAll("article")];t.oninput=()=>{let n=0;for(const e of o)e.hidden=!e.textContent.toLowerCase().includes(t.value.trim().toLowerCase()),e.hidden||n++;document.querySelector("span").textContent=n+" 图页"}})();

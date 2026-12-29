@@ -1,0 +1,2 @@
+/*! © 2026 Figure Atlas. All rights reserved for the original website code. Third-party content retains its own licences. See rights.html */
+(()=>{const t=location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i),o=location.pathname.split("/")[1];if(t&&/^[a-z0-9_-]+$/i.test(o)){let e=document.createElement("a");e.href="https://github.com/"+t[1]+"/"+o+"/issues",e.textContent="GitHub Issues",e.rel="noopener noreferrer",document.querySelector("#feedback").replaceChildren(e)}})();
