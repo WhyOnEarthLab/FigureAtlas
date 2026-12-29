@@ -6,7 +6,7 @@
 
 Explore atmospheric and ocean science figures by visual form, panel type or scientific source. The gallery is free to browse for non-commercial research and teaching.
 
-The collection brings together 655 journal figures, including extended data and supplementary figures, and 16 IPCC report figures. Figure 2.3 of the IPCC Synthesis Report occupies two linked pages, giving 672 figure pages. Each page includes a preview and a full image. A few captions are available through the original publication only.
+The collection brings together 655 journal figures, including extended data and supplementary figures, and 16 IPCC report figures. Figure 2.3 of the IPCC Synthesis Report occupies two linked pages, giving 672 figure pages. Each page includes a preview and a full image. Each figure page includes the English title or original caption.
 
 ## Explore
 
