@@ -65,17 +65,58 @@ function startChrome(exe, profile) {
   proc.on('error',e=>{diagnostics=e.message;onGone()});
   proc.on('exit',onGone);
   proc.stdio[3].on('error',e=>{diagnostics=e.message;onGone()});
-  async function call(method, params={}, sessionId) {
+  async function call(method, params={}, sessionId, timeoutMs=30000) {
     if (closed || proc.exitCode !== null || proc.signalCode) throw Error('Chrome exited: '+diagnostics);
     const id = ++seq;
     return new Promise((accept,reject) => {
       const done = ({result,error}) => { clearTimeout(timer); pending.delete(id); error ? reject(Error(method+': '+error.message)) : accept(result); };
-      const timer = setTimeout(()=>done({error:{message:'timed out'}}),30000);
+      const timer = setTimeout(()=>done({error:{message:'timed out'}}),timeoutMs);
       pending.set(id, done);
       proc.stdio[3].write(JSON.stringify({id,method,params,sessionId})+'\0');
     });
   }
   return {proc, call, listeners};
+}
+
+function isRunning(proc) {
+  return Boolean(proc.pid && proc.exitCode===null && !proc.signalCode);
+}
+
+function waitForExit(proc, timeoutMs) {
+  if (!isRunning(proc)) return Promise.resolve(true);
+  return new Promise(resolveExit => {
+    const finish = (exited) => {
+      clearTimeout(timer);
+      proc.off('exit', onExit);
+      resolveExit(exited);
+    };
+    const onExit = () => finish(true);
+    const timer = setTimeout(()=>finish(!isRunning(proc)), timeoutMs);
+    proc.once('exit', onExit);
+  });
+}
+
+async function stopChrome(browser) {
+  const {proc}=browser;
+  if (!isRunning(proc)) return;
+  // First let Chromium close its child processes and flush the temporary profile.
+  // The CDP pipe may close before the Browser.close response arrives.
+  const closing=browser.call('Browser.close',{},undefined,5000).then(()=>null,err=>err);
+  if (await waitForExit(proc,5000)) {
+    const closeError=await closing;
+    if (proc.exitCode!==0)
+      throw new Error('Chrome exited abnormally during shutdown', {cause:closeError});
+    return;
+  }
+  const closeError=await closing;
+  console.warn('Chrome did not close in time; terminating:', closeError?.message || 'shutdown timed out');
+  proc.kill('SIGTERM');
+  if (await waitForExit(proc,3000)) return;
+  proc.kill('SIGKILL');
+  if (!await waitForExit(proc,3000)) {
+    proc.unref();
+    throw new Error('Could not terminate Chrome after shutdown timeout');
+  }
 }
 
 const $ = (el) => JSON.stringify(el);
@@ -219,6 +260,7 @@ server.listen(0,'127.0.0.1');
 await once(server,'listening');
 const origin='http://127.0.0.1:'+server.address().port, profile=await mkdtemp(join(tmpdir(),'figure-atlas-browser-'));
 const browser=startChrome(exe,profile);
+let testError;
 try {
   const {product}=await browser.call('Browser.getVersion');
   for (const mobile of [false,true]) {
@@ -228,15 +270,28 @@ try {
   }
   await fallback(browser,origin+prefix);
   assert.deepEqual([...new Set(errors)],[],'Browser or static-host errors: '+[...new Set(errors)].join('; '));
-  console.log('Browser smoke passed (desktop and mobile).');
+} catch (err) {
+  testError=err;
+  throw err;
 } finally {
-  if (browser.proc.pid && browser.proc.exitCode===null && !browser.proc.signalCode) {
-    const exited=once(browser.proc,'exit');
-    browser.proc.kill();
-    const lastResort=setTimeout(()=>browser.proc.kill('SIGKILL'),3000);
-    try { await exited; } finally { clearTimeout(lastResort); }
+  const cleanupErrors=[];
+  try { await stopChrome(browser); }
+  catch (err) { cleanupErrors.push(err); }
+  finally {
+    // Do not leave pipes inherited by Chrome helpers holding this process open.
+    for (const stream of browser.proc.stdio) stream?.destroy();
+    server.closeAllConnections();
+    server.close();
   }
-  server.closeAllConnections();
-  server.close();
-  await rm(profile,{recursive:true,force:true});
+  try {
+    // Chrome helpers can release their last profile handles slightly after the
+    // parent exits. Retry transient recursive rmdir failures, but report
+    // persistent failures instead of ignoring them.
+    await rm(profile,{recursive:true,force:true,maxRetries:8,retryDelay:150});
+  } catch (err) { cleanupErrors.push(err); }
+  if (cleanupErrors.length) {
+    if (!testError && cleanupErrors.length===1) throw cleanupErrors[0];
+    throw new AggregateError(testError ? [testError,...cleanupErrors] : cleanupErrors, 'Smoke test cleanup failed');
+  }
 }
+console.log('Browser smoke passed (desktop and mobile).');
