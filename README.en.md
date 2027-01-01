@@ -23,3 +23,4 @@ Consult the [credit index](https://whyonearthlab.github.io/FigureAtlas/credits.h
 
 This repository contains the built website and notices only. The original website software is reserved by its rights holders. See the [rights notice](NOTICE.md).
 
+For local checks, automated builds and downloadable CI artifacts, see the [build guide](BUILD.md).
