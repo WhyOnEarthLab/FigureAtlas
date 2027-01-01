@@ -1,6 +1,6 @@
 # Figure Atlas · Atmospheric and Ocean Sciences
 
-[中文](README.md)　/　[Figure credits](docs/credits.html)　/　[Rights notice](NOTICE.md)
+[**Open the gallery ↗**](https://whyonearthlab.github.io/FigureAtlas/)　/　[中文](README.md)　/　[Figure credits](https://whyonearthlab.github.io/FigureAtlas/credits.html)　/　[Rights notice](NOTICE.md)
 
 **671 figures · 344 DOIs · 162 figure pages with plotting code references**
 
@@ -19,7 +19,7 @@ Search, visual matching and colour sampling run in the browser.
 
 ## Attribution
 
-Consult the [credit index](docs/credits.html) for per-figure terms and third-party notices. To report an attribution problem or request removal, open an issue with the figure ID, DOI and a source link. Please keep private materials out of public comments.
+Consult the [credit index](https://whyonearthlab.github.io/FigureAtlas/credits.html) for per-figure terms and third-party notices. To report an attribution problem or request removal, open an issue with the figure ID, DOI and a source link. Please keep private materials out of public comments.
 
 This repository contains the built website and notices only. The original website software is reserved by its rights holders. See the [rights notice](NOTICE.md).
 

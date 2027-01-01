@@ -1,6 +1,6 @@
 # Figure Atlas · 大气海洋科研图库
 
-[English](README.en.md)　/　[逐图署名与许可](docs/credits.html)　/　[版权说明](NOTICE.md)
+[**打开图库 ↗**](https://whyonearthlab.github.io/FigureAtlas/)　/　[English](README.en.md)　/　[逐图署名与许可](https://whyonearthlab.github.io/FigureAtlas/credits.html)　/　[版权说明](NOTICE.md)
 
 **671 幅图 · 344 个 DOI · 162 个图页附绘图代码入口**
 
@@ -21,7 +21,7 @@
 
 ## 图源及使用
 
-每幅图的出处和已知的权利信息可在 [图源索引](docs/credits.html) 查询。请按具体作品和第三方组件的条款使用。若发现署名或许可问题，请在 Issues 提供图号、DOI 和来源链接，请勿提交私人证明材料。
+每幅图的出处和已知的权利信息可在 [图源索引](https://whyonearthlab.github.io/FigureAtlas/credits.html) 查询。请按具体作品和第三方组件的条款使用。若发现署名或许可问题，请在 Issues 提供图号、DOI 和来源链接，请勿提交私人证明材料。
 
 本仓库仅存放构建后的网站及说明文件。原创网站程序保留相关权利，未另行授予开源许可。详见 [版权说明](NOTICE.md)。
 
