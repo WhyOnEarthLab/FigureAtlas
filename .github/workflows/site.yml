@@ -1,0 +1,59 @@
+name: Site CI and build
+
+on:
+  pull_request:
+  push:
+    branches: ["**"] # Also exercise a new workflow on a contributor’s fork before review.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-and-build:
+    if: github.event_name != 'push' || github.event.repository.fork || github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          # All build/test scripts use the standard library; no package cache to restore.
+          package-manager-cache: false
+
+      - name: Run tests
+        run: node --test tests/*.test.mjs
+
+      - name: Check the source site
+        run: node scripts/check-site.mjs docs
+
+      - name: Build and check the static artifact
+        run: |
+          node scripts/build.mjs
+          node scripts/check-site.mjs dist
+
+      - name: Exercise the built site in Chrome
+        run: node scripts/smoke.mjs dist
+
+      # Do not upload PR artifacts: validate them, but avoid storing a full copy of
+      # the image collection on every contribution. This workflow never deploys.
+      - name: Upload the verified site
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref_name == github.event.repository.default_branch)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: FigureAtlas-site-${{ github.sha }}
+          path: |
+            dist/
+            !dist/.figureatlas-build
+          if-no-files-found: error
+          include-hidden-files: true # dist/.nojekyll
+          retention-days: 3
+          compression-level: 1
